@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jeu de Labyrinthe Simple</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #1e1e2e;
+      color: #ffffff;
+      margin-top: 30px;
+    }
+
+    #maze {
+      display: grid;
+      grid-template-columns: repeat(7, 45px);
+      gap: 2px;
+      background: #313244;
+      padding: 6px;
+      border-radius: 8px;
+      margin: 15px 0;
+    }
+
+    .cell {
+      width: 45px;
+      height: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      border-radius: 4px;
+    }
+
+    .wall {
+      background: #11111b;
+    }
+
+    .path {
+      background: #cdd6f4;
+    }
+
+    .goal {
+      background: #a6e3a1;
+    }
+
+    button {
+      padding: 8px 16px;
+      font-size: 15px;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      background: #89b4fa;
+      color: #11111b;
+      font-weight: bold;
+    }
+
+    #status {
+      height: 24px;
+      font-weight: bold;
+      color: #f9e2af;
+    }
+  </style>
+</head>
+<body>
+  <h1>Labyrinthe</h1>
+  <p>Utilisez les flèches du clavier pour atteindre la sortie.</p>
+  <div id="maze"></div>
+  <div id="status"></div>
+  <button onclick="resetGame()">Recommencer</button>
+
+  <script>
+    // 1 = mur, 0 = chemin, 2 = arrivée
+    const level = [
+      [1, 1, 1, 1, 1, 1, 1],
+      [1, 0, 0, 0, 1, 0, 1],
+      [1, 0, 1, 0, 1, 0, 1],
+      [1, 0, 1, 0, 0, 0, 1],
+      [1, 1, 1, 1, 1, 0, 1],
+      [1, 0, 0, 0, 0, 2, 1],
+      [1, 1, 1, 1, 1, 1, 1]
+    ];
+
+    const mazeEl = document.getElementById("maze");
+    const statusEl = document.getElementById("status");
+
+    let player = { x: 1, y: 1 };
+    let won = false;
+
+    function drawMaze() {
+      mazeEl.innerHTML = "";
+
+      for (let y = 0; y < level.length; y++) {
+        for (let x = 0; x < level[y].length; x++) {
+          const cell = document.createElement("div");
+          cell.classList.add("cell");
+
+          if (level[y][x] === 1) {
+            cell.classList.add("wall");
+          } else if (level[y][x] === 2) {
+            cell.classList.add("goal");
+            cell.textContent = "🏁";
+          } else {
+            cell.classList.add("path");
+          }
+
+          if (player.x === x && player.y === y) {
+            cell.textContent = "🙂";
+          }
+
+          mazeEl.appendChild(cell);
+        }
+      }
+    }
+
+    function movePlayer(dx, dy) {
+      if (won) return;
+
+      const nextX = player.x + dx;
+      const nextY = player.y + dy;
+      const target = level[nextY][nextX];
+
+      // Empêche de traverser les murs (1)
+      if (target === 1) return;
+
+      player.x = nextX;
+      player.y = nextY;
+
+      if (target === 2) {
+        won = true;
+        statusEl.textContent = "Bravo, vous avez gagné !";
+      }
+
+      drawMaze();
+    }
+
+    function resetGame() {
+      player = { x: 1, y: 1 };
+      won = false;
+      statusEl.textContent = "";
+      drawMaze();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp") movePlayer(0, -1);
+      if (e.key === "ArrowDown") movePlayer(0, 1);
+      if (e.key === "ArrowLeft") movePlayer(-1, 0);
+      if (e.key === "ArrowRight") movePlayer(1, 0);
+    });
+
+    drawMaze();
+  </script>
+</body>
+</html>
